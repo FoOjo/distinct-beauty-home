@@ -21,7 +21,8 @@
     document.title = `${c.name} | Distinct Beauty Home`;
     const list = Object.values(PRODUCTS).filter(p => p.cat === slug);
     const best = list.find(p => p.best);
-    const others = list.filter(p => !p.best).sort((a, b) => a.length - b.length);
+    const others = list.filter(p => !p.best);
+    sortSiblings(others);
     main.innerHTML = `
       <div class="wrap"><div class="crumbs"><a href="index.html">Home</a> / <a href="index.html#season">Hairs of the season</a> / ${c.name}</div></div>
       <section class="chero">
@@ -32,7 +33,7 @@
         <div class="copy">
           <span class="badge">Best seller</span>
           <h1>${best.name}</h1>
-          <div class="specs"><div><b>${fmt(best.price)}</b>Price</div><div><b>${best.length}″</b>Length</div><div><b>${best.density.split(" ")[0]}</b>Density</div></div>
+          <div class="specs"><div><b>${fmt(best.price)}</b>Price</div>${byClosure(best) ? `<div><b>${best.closure}</b>Closure</div>` : `<div><b>${best.length}″</b>Length</div><div><b>${best.density.split(" ")[0]}</b>Density</div>`}</div>
           <p>${best.desc}</p>
           <div class="btns">
             <a class="btn dark" href="product.html?p=${best.id}">View details</a>
@@ -41,7 +42,7 @@
         </div>
       </section>
       <div class="wrap">
-        <div class="sec-head"><div><h2>More ${c.name}</h2><p>${others.length} more lengths available. ${c.intro}</p></div></div>
+        <div class="sec-head"><div><h2>More ${c.name}</h2><p>${others.length} more ${byClosure(best) ? "closure options" : "lengths"} available. ${c.intro}</p></div></div>
         <div class="grid ${others.length===5?'g5':''}">${others.map(card).join("")}</div>
       </div>`;
   }

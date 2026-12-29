@@ -26,7 +26,7 @@
   } else {
     const c = catOf(p);
     document.title = `${p.name} | Distinct Beauty Home`;
-    const siblings = Object.values(PRODUCTS).filter(x => x.cat === p.cat).sort((a, b) => a.length - b.length);
+    const siblings = sortSiblings(Object.values(PRODUCTS).filter(x => x.cat === p.cat));
     const related = siblings.filter(x => x.id !== p.id).slice(0, 4);
 
     // One entry per view. Uses your own photo if given, else the category photo zoomed.
@@ -71,14 +71,15 @@
           <div class="price">${fmt(p.price)}</div>
           <p class="d">${p.desc}</p>
           <div class="opt">
-            <h4>Length</h4>
-            <div class="chips">${siblings.map(s => `<a href="product.html?p=${s.id}" class="${s.id === p.id ? "on" : ""}">${s.length}″</a>`).join("")}</div>
+            <h4>${byClosure(p) ? "Closure" : "Length"}</h4>
+            <div class="chips">${siblings.map(s => `<a href="product.html?p=${s.id}" class="${s.id === p.id ? "on" : ""}">${primaryLabel(s)}</a>`).join("")}</div>
           </div>
           <button class="addbig" onclick="addToBag('${p.name.replace(/'/g, "\\'")}')">Add to bag</button>
           <div class="det">
             <div><span>Texture</span>${c.name}</div>
+            ${byClosure(p) ? `<div><span>Closure</span>${p.closure}</div>` : ""}
             <div><span>Length</span>${p.length}″</div>
-            <div><span>Lace</span>${p.lace}</div>
+            <div><span>${byClosure(p) ? "Lace type" : "Lace"}</span>${p.lace}</div>
             <div><span>Density</span>${p.density}</div>
             <div><span>Hair</span>100% human, pre-plucked</div>
             <div><span>Delivery</span>2 to 5 working days</div>

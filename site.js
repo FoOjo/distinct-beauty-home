@@ -20,10 +20,11 @@ const CATEGORIES = {
   },
   "bone-straight": {
     name: "Bone Straight", g: "#1c1412,#6d4a38", image: "images/bone-straight.jpg",
+    primary: "closure",   // the main differentiator shown on the pages (default is length)
     intro: "Sleek, glass-smooth lengths that fall like silk.",
-    best: { name: "Signature Bone Straight HD Lace", length: 26, price: 320000,
+    best: { name: "Signature Bone Straight HD Lace", length: 26, price: 320000, closure: "2x6",
       desc: "Imagine a Monday morning in a glass-walled boardroom in Lekki. Sunlight pours across the table and every head turns as you present, your hair falling sleek and sharp past your shoulders. Or a late dinner in Ikoyi where the candlelight catches every strand. Polished, powerful, and unmistakably yours." },
-    range: [[16,160000],[20,205000],[22,240000],[28,360000],[32,410000]]
+    range: [[16,160000,"4x4"],[20,205000,"5x5"],[22,240000,"6x6"],[28,360000,"13x4"],[32,410000,"13x6"]]
   },
   "deep-curls": {
     name: "Deep Curls", g: "#5b3a26,#c79a6d", image: "",
@@ -63,17 +64,18 @@ const VIEWS = ["Front", "Side", "Back", "Close-up"];
 /* Build the product list from the categories */
 const PRODUCTS = {};
 Object.entries(CATEGORIES).forEach(([slug, c]) => {
-  const mk = (id, name, length, price, desc, best, i) => PRODUCTS[id] = {
-    id, cat: slug, name, length, price, best, desc,
-    lace: LACES[i % LACES.length], density: DENSITIES[i % DENSITIES.length],
+  const mk = (id, name, length, price, desc, best, i, closure) => PRODUCTS[id] = {
+    id, cat: slug, name, length, price, best, desc, closure,
+    lace: c.primary === "closure" ? "HD lace" : LACES[i % LACES.length],
+    density: DENSITIES[i % DENSITIES.length],
     images: [],      // e.g. ["images/bone-straight-front.jpg","images/bone-straight-side.jpg","...back.jpg","...close.jpg"]
     video: ""        // e.g. "videos/bone-straight-26.mp4"
   };
-  mk(`${slug}-${c.best.length}`, c.best.name, c.best.length, c.best.price, c.best.desc, true, 0);
-  c.range.forEach(([len, price], i) => mk(`${slug}-${len}`,
-    `${c.name} ${len}″`, len, price,
-    `A ${len}-inch ${c.name.toLowerCase()} wig in 100% human hair. ${c.intro} Pre-plucked hairline, bleached knots and an adjustable cap, ready to wear straight from the box.`,
-    false, i + 1));
+  mk(`${slug}-${c.best.length}`, c.best.name, c.best.length, c.best.price, c.best.desc, true, 0, c.best.closure);
+  c.range.forEach(([len, price, closure], i) => mk(`${slug}-${len}`,
+    closure ? `${c.name} ${closure} Closure` : `${c.name} ${len}″`, len, price,
+    `A ${len}-inch ${c.name.toLowerCase()} wig${closure ? " with a " + closure + " closure" : ""} in 100% human hair. ${c.intro} Pre-plucked hairline, bleached knots and an adjustable cap, ready to wear straight from the box.`,
+    false, i + 1, closure));
 });
 /* Real photos for Bone Straight (order: Front, Side, Back, Close-up).
    Close-up is left empty, so a zoomed crop is used until you add one. */
@@ -87,6 +89,12 @@ Object.values(PRODUCTS).filter(p => p.cat === "bone-straight").forEach(p => {
 
 /* Helpers */
 const catOf = p => CATEGORIES[p.cat];
+const byClosure = p => catOf(p).primary === "closure";
+const CLOSURE_ORDER = ["2x6","4x4","5x5","6x6","13x4","13x6"];
+/* label for the main differentiator: closure for Bone Straight, length for the rest */
+const primaryLabel = p => byClosure(p) ? p.closure : p.length + "″";
+const sortSiblings = list => list.sort((a, b) => byClosure(a)
+  ? CLOSURE_ORDER.indexOf(a.closure) - CLOSURE_ORDER.indexOf(b.closure) : a.length - b.length);
 const photo = (p, i = 0) => p.images[i] || catOf(p).image || "";
 const qs = k => new URLSearchParams(location.search).get(k);
 const toast = msg => {
@@ -102,7 +110,7 @@ const card = p => `
     </div>
     <div class="brand">Distinct</div>
     <div class="name">${p.name}</div>
-    <div class="meta">${p.length}″ · ${p.lace}</div>
+    <div class="meta">${byClosure(p) ? p.closure + " closure · " + p.length + "″" : p.length + "″ · " + p.lace}</div>
     <div class="price">${fmt(p.price)}</div>
   </a>`;
 
