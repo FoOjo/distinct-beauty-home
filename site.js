@@ -75,6 +75,12 @@ Object.entries(CATEGORIES).forEach(([slug, c]) => {
     `A ${len}-inch ${c.name.toLowerCase()} wig in 100% human hair. ${c.intro} Pre-plucked hairline, bleached knots and an adjustable cap, ready to wear straight from the box.`,
     false, i + 1));
 });
+/* Real photos for Bone Straight (order: Front, Side, Back, Close-up).
+   Close-up is left empty, so a zoomed crop is used until you add one. */
+Object.values(PRODUCTS).filter(p => p.cat === "bone-straight").forEach(p => {
+  p.images = ["images/bone-straight-front.jpg", "images/bone-straight-side.jpg", "images/bone-straight-back.jpg"];
+});
+
 /* Example of adding your own photos/video to one product:
    PRODUCTS["bone-straight-26"].images = ["images/a.jpg","images/b.jpg","images/c.jpg","images/d.jpg"];
    PRODUCTS["bone-straight-26"].video  = "videos/bone-straight-26.mp4";            */

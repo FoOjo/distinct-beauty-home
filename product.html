@@ -50,7 +50,7 @@
               ${views.map((v, i) => `<button class="${i === 0 ? "on" : ""}" data-i="${i}" style="--g:linear-gradient(160deg,${c.g})" aria-label="${v.label} view">${media(v, false)}<span>${v.label}</span></button>`).join("")}
             </div>
             <div class="stage" id="stage" style="--g:linear-gradient(160deg,${c.g})">
-              ${usingFallback ? `<span class="note">Sample angles. Add your own photos in site.js</span>` : ""}
+              ${usingFallback ? `<span class="note">Close-up is a sample crop. Add your own photo in site.js</span>` : ""}
               <div id="stageMedia" style="position:absolute;inset:0;overflow:hidden">${media(views[0], true)}</div>
               <span class="lbl" id="stageLbl">${views[0].label}</span>
             </div>
