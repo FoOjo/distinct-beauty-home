@@ -26,6 +26,14 @@ const CATEGORIES = {
       desc: "Imagine a Monday morning in a glass-walled boardroom in Lekki. Sunlight pours across the table and every head turns as you present, your hair falling sleek and sharp past your shoulders. Or a late dinner in Ikoyi where the candlelight catches every strand. Polished, powerful, and unmistakably yours." },
     range: [[16,160000,"4x4"],[20,205000,"5x5"],[22,240000,"6x6"],[28,360000,"13x4"],[32,410000,"13x6"]]
   },
+  "pixie-curls": {
+    name: "Pixie Curls", g: "#3a2a20,#b07a52", image: "",
+    primary: "closure",
+    intro: "Short, bouncy curls that are light, playful and full of personality.",
+    best: { name: "Signature Pixie Curls HD Lace", length: 8, price: 150000, closure: "5x5",
+      desc: "Picture a golden Sunday afternoon at an open-air art market in Lagos. You wander between the stalls with an iced drink in your hand, the breeze on your neck, and your pixie curls bouncing with every step. Light, cheeky and effortlessly stylish, with nothing to pin and nothing to fuss over." },
+    range: [[5,105000,"2x6"],[6,115000,"4x4"],[7,140000,"6x6"],[10,165000,"13x4"],[12,185000,"13x6"]]
+  },
   "deep-curls": {
     name: "Deep Curls", g: "#5b3a26,#c79a6d", image: "",
     intro: "Defined, voluminous curls that hold their shape.",
