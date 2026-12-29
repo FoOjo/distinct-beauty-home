@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Distinct Beauty Home | Luxury Hair & Beauty</title>
+<style>
+  :root{--ink:#111;--muted:#6b6b6b;--line:#e6e2dc;--bg:#fff;--soft:#f6f2ee;--accent:#8a5a3c;--sale:#b3261e}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:14px;line-height:1.5}
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+  .wrap{max-width:1360px;margin:0 auto;padding:0 24px}
+
+  /* top bar */
+  .promo{background:var(--ink);color:#fff;text-align:center;font-size:12px;letter-spacing:.06em;padding:9px 12px}
+  .util{border-bottom:1px solid var(--line);font-size:12px;color:var(--muted)}
+  .util .wrap{display:flex;justify-content:space-between;padding-top:8px;padding-bottom:8px}
+  .util span+span{margin-left:20px}
+
+  /* header */
+  header{position:sticky;top:0;background:#fff;z-index:20;border-bottom:1px solid var(--line)}
+  .head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:18px 0 10px}
+  .search{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--ink);max-width:280px;padding:6px 0}
+  .search input{border:0;outline:0;flex:1;font:inherit;background:none}
+  .logo{text-align:center;line-height:1}
+  .logo b{display:block;font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:28px;letter-spacing:.22em;text-transform:uppercase}
+  .logo small{display:block;margin-top:6px;font-size:10px;letter-spacing:.5em;text-transform:uppercase;color:var(--accent)}
+  .icons{display:flex;justify-content:flex-end;gap:22px;font-size:13px}
+  nav ul{list-style:none;display:flex;justify-content:center;gap:38px;padding:10px 0 14px;flex-wrap:wrap}
+  nav a{font-size:13px;letter-spacing:.08em;text-transform:uppercase;padding-bottom:4px;border-bottom:2px solid transparent}
+  nav a:hover{border-color:var(--ink)}
+  nav a.sale{color:var(--sale)}
+
+  /* hero */
+  .hero{display:grid;grid-template-columns:1fr 1fr;min-height:560px;background:var(--soft)}
+  .hero .copy{display:flex;flex-direction:column;justify-content:center;padding:60px 8%}
+  .eyebrow{font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--accent);margin-bottom:18px}
+  .hero h1{font-family:Georgia,serif;font-weight:400;font-size:clamp(38px,5vw,68px);line-height:1.05;margin-bottom:20px}
+  .hero p{max-width:420px;color:var(--muted);margin-bottom:30px}
+  .btns{display:flex;gap:12px;flex-wrap:wrap}
+  .btn{display:inline-block;padding:15px 34px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;border:1px solid var(--ink)}
+  .btn.dark{background:var(--ink);color:#fff}.btn.dark:hover{background:#333}
+  .btn.light:hover{background:var(--ink);color:#fff}
+  .hero .art{background:linear-gradient(160deg,#d9b99b 0%,#8a5a3c 55%,#2b1a12 100%);position:relative;display:flex;align-items:flex-end;padding:28px}
+  .art em,.ph em{font-style:normal;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.75)}
+
+  /* sections */
+  section{padding:70px 0 10px}
+  .sec-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:28px;gap:20px}
+  .sec-head h2{font-family:Georgia,serif;font-weight:400;font-size:34px;line-height:1.1}
+  .sec-head a{font-size:12px;letter-spacing:.14em;text-transform:uppercase;border-bottom:1px solid var(--ink);padding-bottom:3px;white-space:nowrap}
+  .sec-head p{color:var(--muted);margin-top:6px}
+
+  /* image placeholders — swap each background with <img> later */
+  .ph{position:relative;aspect-ratio:3/4;background:var(--g,#ddd);display:flex;align-items:flex-end;padding:14px;overflow:hidden}
+  .ph::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 60%,rgba(0,0,0,.25))}
+  .ph em{position:relative;z-index:1}
+  .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+
+  /* hairs of the season */
+  .rail{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 72px)/4.2);gap:24px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:18px;scrollbar-width:thin}
+  .rail .card{scroll-snap-align:start}
+  .card .ph{transition:transform .5s}
+  .card:hover .ph{transform:scale(1.02)}
+  .card h3{margin-top:14px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:600}
+  .card p{color:var(--muted);font-size:13px}
+  .arrows{display:flex;gap:8px}
+  .arrows button{width:40px;height:40px;border:1px solid var(--ink);border-radius:50%;font-size:16px}
+  .arrows button:hover{background:var(--ink);color:#fff}
+
+  /* products */
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:36px 24px}
+  .prod{position:relative}
+  .prod .ph{background:var(--g)}
+  .tag{position:absolute;top:12px;left:12px;z-index:2;background:#fff;font-size:10px;letter-spacing:.14em;text-transform:uppercase;padding:4px 8px}
+  .tag.sale{background:var(--sale);color:#fff}
+  .heart{position:absolute;top:8px;right:8px;z-index:2;width:36px;height:36px;font-size:20px;border-radius:50%;color:#fff;text-shadow:0 0 3px rgba(0,0,0,.5)}
+  .heart.on{color:var(--sale)}
+  .prod .brand{margin-top:12px;font-weight:700;font-size:13px;letter-spacing:.1em;text-transform:uppercase}
+  .prod .name{color:var(--muted);font-size:13px}
+  .prod .price{margin-top:6px;font-size:14px}
+  .prod .price s{color:var(--muted);margin-left:6px}
+  .add{display:block;width:100%;margin-top:10px;padding:11px;border:1px solid var(--ink);font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:0;transition:.2s}
+  .prod:hover .add{opacity:1}
+  .add:hover{background:var(--ink);color:#fff}
+
+  /* editable bands */
+  .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+  .tile .ph{aspect-ratio:4/5}
+  .tile h3{margin-top:14px;font-family:Georgia,serif;font-weight:400;font-size:22px}
+  .tile a{font-size:12px;letter-spacing:.14em;text-transform:uppercase;border-bottom:1px solid var(--ink)}
+  .banner{margin-top:70px;background:var(--ink);color:#fff;display:grid;grid-template-columns:1fr 1fr}
+  .banner .copy{padding:70px 8%;display:flex;flex-direction:column;justify-content:center}
+  .banner h2{font-family:Georgia,serif;font-weight:400;font-size:38px;line-height:1.1;margin-bottom:16px}
+  .banner p{color:#bbb;margin-bottom:26px;max-width:420px}
+  .banner .btn{border-color:#fff;color:#fff;align-self:flex-start}.banner .btn:hover{background:#fff;color:#111}
+  .banner .art{background:linear-gradient(135deg,#c79a6d,#5b3a26);min-height:320px;display:flex;align-items:flex-end;padding:24px}
+
+  .perks{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:70px;padding:36px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);text-align:center}
+  .perks b{display:block;font-size:12px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:4px}
+  .perks span{color:var(--muted);font-size:13px}
+
+  .news{background:var(--soft);text-align:center;padding:64px 20px;margin-top:70px}
+  .news h2{font-family:Georgia,serif;font-weight:400;font-size:30px;margin-bottom:8px}
+  .news p{color:var(--muted);margin-bottom:22px}
+  .news form{display:flex;max-width:480px;margin:0 auto}
+  .news input{flex:1;padding:14px;border:1px solid var(--ink);border-right:0;font:inherit;outline:0;background:#fff}
+  .news button{padding:0 26px;background:var(--ink);color:#fff;font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+
+  footer{background:#111;color:#bbb;padding:56px 0 24px;font-size:13px}
+  .fcols{display:grid;grid-template-columns:1.5fr repeat(3,1fr);gap:40px}
+  footer h4{color:#fff;font-size:12px;letter-spacing:.16em;text-transform:uppercase;margin-bottom:14px}
+  footer li{list-style:none;margin-bottom:8px}footer li:hover{color:#fff}
+  footer .flogo{font-family:Georgia,serif;font-size:22px;letter-spacing:.2em;color:#fff;text-transform:uppercase;margin-bottom:12px}
+  .copy-r{border-top:1px solid #333;margin-top:40px;padding-top:20px;text-align:center;font-size:12px}
+
+  @media(max-width:980px){
+    .hero,.banner{grid-template-columns:1fr}.hero .art{min-height:360px}
+    .grid{grid-template-columns:repeat(2,1fr)}.tiles{grid-template-columns:1fr}
+    .rail{grid-auto-columns:60%}.perks{grid-template-columns:repeat(2,1fr)}
+    .fcols{grid-template-columns:1fr 1fr}.head{grid-template-columns:1fr}.search,.icons{display:none}
+    nav ul{gap:18px;justify-content:flex-start;overflow-x:auto;flex-wrap:nowrap;white-space:nowrap}
+  }
+</style>
+</head>
+<body>
+
+<div class="promo">FREE DELIVERY ON ORDERS OVER ₦150,000 &nbsp;·&nbsp; 100% HUMAN HAIR, ETHICALLY SOURCED</div>
+<div class="util"><div class="wrap"><div><span>Nigeria (₦ NGN)</span><span>English</span></div><div><span>Stylist Booking</span><span>Help</span><span>Track Order</span></div></div></div>
+
+<header>
+  <div class="wrap">
+    <div class="head">
+      <label class="search"><span>⌕</span><input placeholder="Search wigs, bundles, closures…"></label>
+      <a class="logo" href="#"><b>Distinct</b><small>Beauty Home</small></a>
+      <div class="icons"><a href="#">Account</a><a href="#">Wishlist (<span id="wc">0</span>)</a><a href="#">Bag (0)</a></div>
+    </div>
+    <nav>
+      <ul>
+        <li><a href="#new">New In</a></li>
+        <li><a href="#" class="sale">Sales</a></li>
+        <li><a href="#">Partyhair</a></li>
+        <li><a href="#">Everyday Hair</a></li>
+        <li><a href="#">Work Hair</a></li>
+        <li><a href="#">Hair Care</a></li>
+        <li><a href="#">Hairducation</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="copy">
+    <div class="eyebrow">New season · Winter 2026</div>
+    <h1>Hair that makes an entrance.</h1>
+    <p>Luxury wigs, bundles and closures, curated for every day, every office and every party in your calendar.</p>
+    <div class="btns"><a class="btn dark" href="#season">Shop the season</a><a class="btn light" href="#new">New in</a></div>
+  </div>
+  <div class="art"><em>Hero image · replace in CSS .hero .art</em></div>
+</div>
+
+<main class="wrap">
+
+  <!-- HAIRS OF THE SEASON -->
+  <section id="season">
+    <div class="sec-head">
+      <div><h2>Hairs of the season</h2><p>The textures and lengths everyone is wearing right now.</p></div>
+      <div class="arrows"><button onclick="slide(-1)" aria-label="Previous">←</button><button onclick="slide(1)" aria-label="Next">→</button></div>
+    </div>
+    <div class="rail" id="rail">
+      <a class="card" href="#"><div class="ph" style="--g:linear-gradient(160deg,#3a2418,#8a5a3c)"><em>Photo</em></div><h3>Body Wave</h3><p>From ₦185,000</p></a>
+      <a class="card" href="#"><div class="ph" style="--g:linear-gradient(160deg,#1c1412,#6d4a38)"><em>Photo</em></div><h3>Bone Straight</h3><p>From ₦160,000</p></a>
+      <a class="card" href="#"><div class="ph" style="--g:linear-gradient(160deg,#5b3a26,#c79a6d)"><em>Photo</em></div><h3>Deep Curls</h3><p>From ₦210,000</p></a>
+      <a class="card" href="#"><div class="ph" style="--g:linear-gradient(160deg,#2b1a12,#a8734f)"><em>Photo</em></div><h3>Bob Wigs</h3><p>From ₦120,000</p></a>
+      <a class="card" href="#"><div class="ph" style="--g:linear-gradient(160deg,#6b3b2a,#d9a07c)"><em>Photo</em></div><h3>Honey Blonde</h3><p>From ₦240,000</p></a>
+      <a class="card" href="#"><div class="ph" style="--g:linear-gradient(160deg,#14100f,#4a3226)"><em>Photo</em></div><h3>Braided Wigs</h3><p>From ₦175,000</p></a>
+    </div>
+  </section>
+
+  <!-- NEWLY HANDPICKED -->
+  <section id="new">
+    <div class="sec-head">
+      <div><h2>Newly handpicked for you</h2><p>Fresh arrivals, chosen by our stylists.</p></div>
+      <a href="#">View all</a>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <!-- EDITABLE SECTIONS BELOW — rename as you like -->
+  <section>
+    <div class="sec-head"><div><h2>Section title one</h2><p>Add your own subtitle here.</p></div><a href="#">Shop now</a></div>
+    <div class="tiles">
+      <a class="tile" href="#"><div class="ph" style="--g:linear-gradient(160deg,#c79a6d,#5b3a26)"><em>Photo</em></div><h3>Tile one</h3><span>Explore</span></a>
+      <a class="tile" href="#"><div class="ph" style="--g:linear-gradient(160deg,#a8734f,#2b1a12)"><em>Photo</em></div><h3>Tile two</h3><span>Explore</span></a>
+      <a class="tile" href="#"><div class="ph" style="--g:linear-gradient(160deg,#d9b99b,#6b3b2a)"><em>Photo</em></div><h3>Tile three</h3><span>Explore</span></a>
+    </div>
+  </section>
+
+  <div class="banner">
+    <div class="copy"><div class="eyebrow" style="color:#d9b99b">Hairducation</div><h2>Learn how to love your hair.</h2><p>Install guides, care routines and expert advice from the Distinct team.</p><a class="btn" href="#">Start learning</a></div>
+    <div class="art"><em>Banner image</em></div>
+  </div>
+
+  <div class="perks">
+    <div><b>Free delivery</b><span>On orders over ₦150,000</span></div>
+    <div><b>Easy returns</b><span>Within 7 days, unworn</span></div>
+    <div><b>Authentic hair</b><span>100% human, quality checked</span></div>
+    <div><b>Stylist support</b><span>Chat or book a consult</span></div>
+  </div>
+</main>
+
+<div class="news">
+  <h2>Join the Distinct list</h2>
+  <p>First access to new drops, sales and Hairducation tips.</p>
+  <form onsubmit="event.preventDefault();this.innerHTML='<p style=&quot;margin:auto&quot;>Thank you, you are on the list.</p>'"><input type="email" placeholder="Your email address" required><button>Subscribe</button></form>
+</div>
+
+<footer>
+  <div class="wrap">
+    <div class="fcols">
+      <div><div class="flogo">Distinct</div><p>Beauty Home. Luxury hair and beauty, made for you.</p></div>
+      <div><h4>Shop</h4><ul><li>New In</li><li>Sales</li><li>Partyhair</li><li>Everyday Hair</li><li>Work Hair</li></ul></div>
+      <div><h4>Care &amp; Learn</h4><ul><li>Hair Care</li><li>Hairducation</li><li>Install guides</li></ul></div>
+      <div><h4>Help</h4><ul><li>Delivery</li><li>Returns</li><li>Contact us</li><li>Book a stylist</li></ul></div>
+    </div>
+    <div class="copy-r">© 2026 Distinct Beauty Home. All rights reserved.</div>
+  </div>
+</footer>
+
+<script>
+  // Edit this list to change products. img: add a photo URL to replace the colour block.
+  const products=[
+    {brand:"Distinct",name:"Body Wave Lace Front 22\"",price:285000,tag:"New",g:"#3a2418,#8a5a3c"},
+    {brand:"Distinct",name:"Bone Straight Closure Wig 26\"",price:320000,tag:"New",g:"#1c1412,#6d4a38"},
+    {brand:"Distinct",name:"Curly Bob 12\" Glueless",price:165000,old:210000,tag:"Sale",g:"#5b3a26,#c79a6d"},
+    {brand:"Distinct",name:"Honey Blonde 613 Frontal 24\"",price:360000,tag:"New",g:"#6b3b2a,#d9a07c"},
+    {brand:"Distinct",name:"Deep Wave Bundle Set (3)",price:245000,g:"#2b1a12,#a8734f"},
+    {brand:"Distinct",name:"Knotless Braided Wig 30\"",price:195000,tag:"New",g:"#14100f,#4a3226"},
+    {brand:"Distinct Care",name:"Silk Bonnet & Satin Pillowcase Set",price:28000,g:"#a8734f,#d9b99b"},
+    {brand:"Distinct Care",name:"Hydrating Wig Shampoo 300ml",price:18500,old:22000,tag:"Sale",g:"#d9b99b,#8a5a3c"}
+  ];
+  const fmt=n=>"₦"+n.toLocaleString("en-NG");
+  const grid=document.getElementById("grid");
+  grid.innerHTML=products.map((p,i)=>`
+    <article class="prod">
+      ${p.tag?`<span class="tag ${p.tag==="Sale"?"sale":""}">${p.tag}</span>`:""}
+      <button class="heart" aria-label="Add to wishlist" data-i="${i}">♡</button>
+      <a href="#"><div class="ph" style="--g:linear-gradient(160deg,${p.g})">${p.img?`<img src="${p.img}" alt="${p.name}">`:""}<em>Photo</em></div></a>
+      <div class="brand">${p.brand}</div><div class="name">${p.name}</div>
+      <div class="price">${fmt(p.price)}${p.old?`<s>${fmt(p.old)}</s>`:""}</div>
+      <button class="add">Add to bag</button>
+    </article>`).join("");
+  let wc=0;
+  grid.addEventListener("click",e=>{
+    const h=e.target.closest(".heart"); if(!h) return;
+    const on=h.classList.toggle("on"); h.textContent=on?"♥":"♡"; wc+=on?1:-1;
+    document.getElementById("wc").textContent=wc;
+  });
+  function slide(d){const r=document.getElementById("rail");r.scrollBy({left:d*r.clientWidth*.8,behavior:"smooth"})}
+</script>
+</body>
+</html>
