@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Product | Distinct Beauty Home</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  /* When a real photo for an angle is missing, the category photo is reused and zoomed so the angles still feel different */
+  .fb0{transform:none}
+  .fb1{transform:scale(1.35);transform-origin:20% 35%}
+  .fb2{transform:scale(1.35);transform-origin:50% 95%}
+  .fb3{transform:scale(2.4);transform-origin:45% 18%}
+</style>
+</head>
+<body>
+<div id="site-header"></div>
+<main id="main"></main>
+<div id="site-footer"></div>
+<script src="site.js"></script>
+<script>
+  const p = PRODUCTS[qs("p")];
+  const main = document.getElementById("main");
+  if (!p) {
+    main.innerHTML = `<div class="wrap" style="padding:80px 0;text-align:center"><h1>Product not found</h1><p style="margin:14px 0 24px"><a class="btn dark" href="index.html">Back to home</a></p></div>`;
+  } else {
+    const c = catOf(p);
+    document.title = `${p.name} | Distinct Beauty Home`;
+    const siblings = Object.values(PRODUCTS).filter(x => x.cat === p.cat).sort((a, b) => a.length - b.length);
+    const related = siblings.filter(x => x.id !== p.id).slice(0, 4);
+
+    // One entry per view. Uses your own photo if given, else the category photo zoomed.
+    const views = VIEWS.map((label, i) => {
+      const own = p.images[i];
+      const src = own || c.image || "";
+      return { label, src, own: !!own, cls: own ? "" : "fb" + i };
+    });
+    const usingFallback = views.some(v => v.src && !v.own);
+    const media = (v, big) => v.src
+      ? `<img class="${v.cls}" src="${v.src}" alt="${p.name} - ${v.label}">`
+      : "";
+
+    main.innerHTML = `
+    <div class="wrap">
+      <div class="crumbs"><a href="index.html">Home</a> / <a href="collection.html?c=${p.cat}">${c.name}</a> / ${p.name}</div>
+      <div class="pd">
+        <div>
+          <div class="gal">
+            <div class="thumbs">
+              ${views.map((v, i) => `<button class="${i === 0 ? "on" : ""}" data-i="${i}" style="--g:linear-gradient(160deg,${c.g})" aria-label="${v.label} view">${media(v, false)}<span>${v.label}</span></button>`).join("")}
+            </div>
+            <div class="stage" id="stage" style="--g:linear-gradient(160deg,${c.g})">
+              ${usingFallback ? `<span class="note">Sample angles. Add your own photos in site.js</span>` : ""}
+              <div id="stageMedia" style="position:absolute;inset:0;overflow:hidden">${media(views[0], true)}</div>
+              <span class="lbl" id="stageLbl">${views[0].label}</span>
+            </div>
+          </div>
+          <div class="vid">
+            <h4>See it in motion</h4>
+            <div class="vbox">
+              ${p.video
+                ? `<video controls muted loop playsinline preload="metadata" ${c.image ? `poster="${c.image}"` : ""}><source src="${p.video}" type="video/mp4"></video>`
+                : `Short video coming soon<br>(add a file in site.js)`}
+            </div>
+          </div>
+        </div>
+
+        <div class="info">
+          ${p.best ? `<span class="badge" style="margin-bottom:10px">Best seller</span>` : ""}
+          <h1>${p.name}</h1>
+          <div class="price">${fmt(p.price)}</div>
+          <p class="d">${p.desc}</p>
+          <div class="opt">
+            <h4>Length</h4>
+            <div class="chips">${siblings.map(s => `<a href="product.html?p=${s.id}" class="${s.id === p.id ? "on" : ""}">${s.length}″</a>`).join("")}</div>
+          </div>
+          <button class="addbig" onclick="addToBag('${p.name.replace(/'/g, "\\'")}')">Add to bag</button>
+          <div class="det">
+            <div><span>Texture</span>${c.name}</div>
+            <div><span>Length</span>${p.length}″</div>
+            <div><span>Lace</span>${p.lace}</div>
+            <div><span>Density</span>${p.density}</div>
+            <div><span>Hair</span>100% human, pre-plucked</div>
+            <div><span>Delivery</span>2 to 5 working days</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec-head"><div><h2>More ${c.name}</h2></div></div>
+      <div class="grid">${related.map(card).join("")}</div>
+    </div>`;
+
+    // switch views
+    const thumbs = main.querySelectorAll(".thumbs button");
+    thumbs.forEach(b => b.addEventListener("click", () => {
+      const v = views[+b.dataset.i];
+      thumbs.forEach(t => t.classList.toggle("on", t === b));
+      document.getElementById("stageMedia").innerHTML = media(v, true);
+      document.getElementById("stageLbl").textContent = v.label;
+    }));
+  }
+</script>
+</body>
+</html>

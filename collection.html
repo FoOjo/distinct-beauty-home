@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Collection | Distinct Beauty Home</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="site-header"></div>
+<main id="main"></main>
+<div id="site-footer"></div>
+<script src="site.js"></script>
+<script>
+  const slug = qs("c");
+  const c = CATEGORIES[slug];
+  const main = document.getElementById("main");
+  if (!c) {
+    main.innerHTML = `<div class="wrap" style="padding:80px 0;text-align:center"><h1>Collection not found</h1><p style="margin:14px 0 24px"><a class="btn dark" href="index.html">Back to home</a></p></div>`;
+  } else {
+    document.title = `${c.name} | Distinct Beauty Home`;
+    const list = Object.values(PRODUCTS).filter(p => p.cat === slug);
+    const best = list.find(p => p.best);
+    const others = list.filter(p => !p.best).sort((a, b) => a.length - b.length);
+    main.innerHTML = `
+      <div class="wrap"><div class="crumbs"><a href="index.html">Home</a> / <a href="index.html#season">Hairs of the season</a> / ${c.name}</div></div>
+      <section class="chero">
+        <a href="product.html?p=${best.id}" class="ph" style="--g:linear-gradient(160deg,${c.g})">
+          ${photo(best) ? `<img src="${photo(best)}" alt="${best.name}">` : ""}
+          <em>${photo(best) ? "" : "Best seller photo"}</em>
+        </a>
+        <div class="copy">
+          <span class="badge">Best seller</span>
+          <h1>${best.name}</h1>
+          <div class="specs"><div><b>${fmt(best.price)}</b>Price</div><div><b>${best.length}″</b>Length</div><div><b>${best.density.split(" ")[0]}</b>Density</div></div>
+          <p>${best.desc}</p>
+          <div class="btns">
+            <a class="btn dark" href="product.html?p=${best.id}">View details</a>
+            <button class="btn light" onclick="addToBag('${best.name}')">Add to bag</button>
+          </div>
+        </div>
+      </section>
+      <div class="wrap">
+        <div class="sec-head"><div><h2>More ${c.name}</h2><p>${others.length} more lengths available. ${c.intro}</p></div></div>
+        <div class="grid ${others.length===5?'g5':''}">${others.map(card).join("")}</div>
+      </div>`;
+  }
+</script>
+</body>
+</html>
