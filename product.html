@@ -39,8 +39,9 @@
     let colorId = null;
     if (colors) {
       const want = qs("colour");
-      if (colors.some(k => k.id === want)) colorId = want;
+      colorId = colors.some(k => k.id === want) ? want : (c.defaultColor || null);
     }
+    const hrefFor = s => `product.html?p=${s.id}${colorId ? "&colour=" + colorId : ""}`;
     const colorName = () => colors && colorId ? colors.find(k => k.id === colorId).name : null;
 
     // One entry per view. Uses the chosen colour's photos, else your own photos, else the category photo zoomed.
@@ -49,7 +50,7 @@
       const set = colorId ? colorPhotos(p, colorId) : p.images;
       return labels.map((label, i) => {
         const own = set[i];
-        const src = own || c.image || "";
+        const src = own || (colorId ? set[0] : c.image) || "";
         return { label, src, own: !!own, cls: own ? "" : "fb" + i };
       });
     };
@@ -88,6 +89,8 @@
           <div class="price">${fmt(p.price)}</div>
           <p class="d">${p.desc}</p>
           <div class="opt">
+            ${c.lengthPicker ? `<h4>Length</h4>
+              <div class="chips" id="lengths" style="margin-bottom:22px">${siblings.map(s => `<a href="${hrefFor(s)}" data-pid="${s.id}" class="${s.id === p.id ? "on" : ""}">${s.length}″</a>`).join("")}</div>` : ""}
             ${colors
               ? `<h4>Colour<em id="colorLbl">${colorName() || "Choose a colour"}</em></h4>
                  <div class="swatches" id="swatches">${colors.map(k => `<button class="sw ${k.id === colorId ? "on" : ""}" data-id="${k.id}" aria-label="${k.name}"><i style="background:${k.css}"></i>${k.name}</button>`).join("")}</div>`
@@ -98,9 +101,9 @@
           <div class="det">
             <div><span>Texture</span>${c.name}</div>
             ${colors ? `<div><span>Colour</span><b id="colorDet" style="font-weight:400">${colorName() || "Choose above"}</b></div>` : ""}
-            ${byClosure(p) ? `<div><span>Closure</span>${p.closure}</div>` : ""}
+            ${p.closure ? `<div><span>Closure</span>${p.closure}</div>` : ""}
             <div><span>Length</span>${p.length}″</div>
-            <div><span>${byClosure(p) ? "Lace type" : "Lace"}</span>${p.lace}</div>
+            <div><span>${c.lace ? "Lace type" : "Lace"}</span>${p.lace}</div>
             <div><span>Density</span>${p.density}</div>
             <div><span>Hair</span>100% human, pre-plucked</div>
             <div><span>Delivery</span>2 to 5 working days</div>
@@ -133,6 +136,7 @@
         document.getElementById("thumbs").innerHTML = thumbsHtml();
         document.getElementById("noteSlot").innerHTML = noteHtml();
         show(current);
+        document.querySelectorAll("#lengths a").forEach(a => a.href = hrefFor(PRODUCTS[a.dataset.pid]));
         history.replaceState(null, "", `?p=${p.id}&colour=${colorId}`);
       });
     }

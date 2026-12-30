@@ -33,7 +33,7 @@
         <div class="copy">
           <span class="badge">Best seller</span>
           <h1>${best.name}</h1>
-          <div class="specs"><div><b>${fmt(best.price)}</b>Price</div>${byClosure(best) ? `<div><b>${best.closure}</b>Closure</div>` : `<div><b>${best.length}″</b>Length</div><div><b>${best.density.split(" ")[0]}</b>Density</div>`}</div>
+          <div class="specs"><div><b>${fmt(best.price)}</b>Price</div>${byClosure(best) ? `<div><b>${best.closure}</b>Closure</div>` : hasColors(best) ? `<div><b>${best.length}″</b>Length</div><div><b>${c.colors.length}</b>Colours</div>` : `<div><b>${best.length}″</b>Length</div><div><b>${best.density.split(" ")[0]}</b>Density</div>`}</div>
           <p>${best.desc}</p>
           <div class="btns">
             <a class="btn dark" href="product.html?p=${best.id}">View details</a>
@@ -43,7 +43,7 @@
       </section>
       <div class="wrap">
         <div class="sec-head"><div><h2>More ${c.name}</h2><p>${others.length} more ${byClosure(best) ? "closure options" : "lengths"} available. ${c.intro}</p></div></div>
-        <div class="grid ${others.length===5?'g5':''}">${others.map(card).join("")}</div>
+        <div class="grid ${others.length%5===0?'g5':''}">${others.map(card).join("")}</div>
       </div>`;
   }
 </script>

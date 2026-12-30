@@ -20,18 +20,30 @@ const CATEGORIES = {
   },
   "bone-straight": {
     name: "Bone Straight", g: "#1c1412,#6d4a38", image: "images/bone-straight.jpg",
-    primary: "closure",   // the main differentiator shown on the pages (default is length)
+    lace: "HD lace", closure: "2x6", lengthPicker: true,   // differentiated by length AND colour
+    colors: [
+      { id: "black",          name: "Black",          css: "#121212" },
+      { id: "ombre",          name: "Ombre",          css: "linear-gradient(180deg,#2a1a10,#c9993f)" },
+      { id: "chestnut",       name: "Chestnut",       css: "#7a3f1f" },
+      { id: "burgundy",       name: "Burgundy",       css: "#7a1230" },
+      { id: "darkroot-brown", name: "Darkroot Brown", css: "linear-gradient(180deg,#25150d,#9a6330)" },
+      { id: "orange",         name: "Orange",         css: "#d9631a" },
+      { id: "blonde",         name: "Blonde",         css: "#e6cc85" }
+    ],
+    colorPrefix: "images/bone-straight-", colorViews: ["front", "side", "back"], defaultColor: "black",
     intro: "Sleek, glass-smooth lengths that fall like silk.",
     best: { name: "Signature Bone Straight HD Lace", length: 26, price: 320000, closure: "2x6",
       desc: "Imagine a Monday morning in a glass-walled boardroom in Lekki. Sunlight pours across the table and every head turns as you present, your hair falling sleek and sharp past your shoulders. Or a late dinner in Ikoyi where the candlelight catches every strand. Polished, powerful, and unmistakably yours." },
-    range: [[16,160000,"4x4"],[20,205000,"5x5"],[22,240000,"6x6"],[28,360000,"13x4"],[32,410000,"13x6"]]
+    range: [[10,150000],[12,165000],[14,185000],[16,205000],[18,225000],[20,245000],[22,270000],[24,295000],[28,355000],[30,390000]]
   },
   "pixie-curls": {
     name: "Pixie Curls", g: "#3a2a20,#b07a52", image: "images/pixie-curls-side2.jpg",
     primary: "closure",
     /* Colour options. Photos for each colour live at images/pixie-curls-<id>-<view>.jpg
        (views: front, side, back, side2). Replace them with real photos any time. */
+    lace: "HD lace", defaultColor: "black", colorViews: ["front", "side", "back", "side2"],
     colors: [
+      { id: "black",          name: "Black",          css: "#121212" },
       { id: "chestnut-brown", name: "Chestnut Brown", css: "#7a3f1f" },
       { id: "piano",          name: "Piano",          css: "repeating-linear-gradient(90deg,#141414 0 5px,#b98a45 5px 7px)" },
       { id: "burgundy",       name: "Burgundy",       css: "#7a1230" },
@@ -83,8 +95,8 @@ const VIEWS = ["Front", "Side", "Back", "Close-up"];
 const PRODUCTS = {};
 Object.entries(CATEGORIES).forEach(([slug, c]) => {
   const mk = (id, name, length, price, desc, best, i, closure) => PRODUCTS[id] = {
-    id, cat: slug, name, length, price, best, desc, closure,
-    lace: c.primary === "closure" ? "HD lace" : LACES[i % LACES.length],
+    id, cat: slug, name, length, price, best, desc, closure: closure || c.closure,
+    lace: c.lace || LACES[i % LACES.length],
     density: DENSITIES[i % DENSITIES.length],
     images: [],      // e.g. ["images/bone-straight-front.jpg","images/bone-straight-side.jpg","...back.jpg","...close.jpg"]
     video: ""        // e.g. "videos/bone-straight-26.mp4"
@@ -115,8 +127,7 @@ Object.values(PRODUCTS).filter(p => p.cat === "pixie-curls").forEach(p => {
 const catOf = p => CATEGORIES[p.cat];
 const byClosure = p => catOf(p).primary === "closure";
 const hasColors = p => !!catOf(p).colors;
-const COLOR_VIEWS = ["front", "side", "back", "side2"];
-const colorPhotos = (p, colorId) => COLOR_VIEWS.map(v => catOf(p).colorPrefix + colorId + "-" + v + ".jpg");
+const colorPhotos = (p, colorId) => catOf(p).colorViews.map(v => catOf(p).colorPrefix + colorId + "-" + v + ".jpg");
 const CLOSURE_ORDER = ["2x6","4x4","5x5","6x6","13x4","13x6"];
 /* label for the main differentiator: closure for Bone Straight, length for the rest */
 const primaryLabel = p => byClosure(p) ? p.closure : p.length + "″";
@@ -137,7 +148,7 @@ const card = p => `
     </div>
     <div class="brand">Distinct</div>
     <div class="name">${p.name}</div>
-    <div class="meta">${byClosure(p) ? p.closure + " closure · " + p.length + "″" : p.length + "″ · " + p.lace}</div>
+    <div class="meta">${byClosure(p) ? p.closure + " closure · " + p.length + "″" : hasColors(p) ? p.length + "″ · " + catOf(p).colors.length + " colours" : p.length + "″ · " + p.lace}</div>
     <div class="price">${fmt(p.price)}</div>
   </a>`;
 
