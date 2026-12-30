@@ -11,6 +11,13 @@
   .fb1{transform:scale(1.35);transform-origin:20% 35%}
   .fb2{transform:scale(1.35);transform-origin:50% 95%}
   .fb3{transform:scale(2.4);transform-origin:45% 18%}
+  .swatches{display:flex;gap:14px;flex-wrap:wrap}
+  .sw{display:flex;flex-direction:column;align-items:center;gap:7px;width:84px;font-size:12px;text-align:center;line-height:1.25}
+  .sw i{display:block;width:44px;height:44px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);transition:.2s}
+  .sw:hover i{box-shadow:0 0 0 1px var(--ink)}
+  .sw.on i{box-shadow:0 0 0 2px var(--ink)}
+  .sw.on{font-weight:700}
+  .opt h4 em{font-style:normal;font-weight:400;letter-spacing:.04em;text-transform:none;color:var(--muted);margin-left:8px}
 </style>
 </head>
 <body>
@@ -28,17 +35,29 @@
     document.title = `${p.name} | Distinct Beauty Home`;
     const siblings = sortSiblings(Object.values(PRODUCTS).filter(x => x.cat === p.cat));
     const related = siblings.filter(x => x.id !== p.id).slice(0, 4);
+    const colors = c.colors || null;
+    let colorId = null;
+    if (colors) {
+      const want = qs("colour");
+      if (colors.some(k => k.id === want)) colorId = want;
+    }
+    const colorName = () => colors && colorId ? colors.find(k => k.id === colorId).name : null;
 
-    // One entry per view. Uses your own photo if given, else the category photo zoomed.
-    const views = (p.viewLabels || VIEWS).map((label, i) => {
-      const own = p.images[i];
-      const src = own || c.image || "";
-      return { label, src, own: !!own, cls: own ? "" : "fb" + i };
-    });
-    const usingFallback = views.some(v => v.src && !v.own);
-    const media = (v, big) => v.src
-      ? `<img class="${v.cls}" src="${v.src}" alt="${p.name} - ${v.label}">`
-      : "";
+    // One entry per view. Uses the chosen colour's photos, else your own photos, else the category photo zoomed.
+    const buildViews = () => {
+      const labels = p.viewLabels || VIEWS;
+      const set = colorId ? colorPhotos(p, colorId) : p.images;
+      return labels.map((label, i) => {
+        const own = set[i];
+        const src = own || c.image || "";
+        return { label, src, own: !!own, cls: own ? "" : "fb" + i };
+      });
+    };
+    let views = buildViews();
+    let current = 0;
+    const media = v => v.src ? `<img class="${v.cls}" src="${v.src}" alt="${p.name} - ${v.label}${colorName() ? " - " + colorName() : ""}">` : "";
+    const thumbsHtml = () => views.map((v, i) => `<button class="${i === current ? "on" : ""}" data-i="${i}" style="--g:linear-gradient(160deg,${c.g})" aria-label="${v.label} view">${media(v)}<span>${v.label}</span></button>`).join("");
+    const noteHtml = () => views.some(v => v.src && !v.own) ? `<span class="note">Close-up is a sample crop. Add your own photo in site.js</span>` : "";
 
     main.innerHTML = `
     <div class="wrap">
@@ -46,12 +65,10 @@
       <div class="pd">
         <div>
           <div class="gal">
-            <div class="thumbs">
-              ${views.map((v, i) => `<button class="${i === 0 ? "on" : ""}" data-i="${i}" style="--g:linear-gradient(160deg,${c.g})" aria-label="${v.label} view">${media(v, false)}<span>${v.label}</span></button>`).join("")}
-            </div>
+            <div class="thumbs" id="thumbs">${thumbsHtml()}</div>
             <div class="stage" id="stage" style="--g:linear-gradient(160deg,${c.g})">
-              ${usingFallback ? `<span class="note">Close-up is a sample crop. Add your own photo in site.js</span>` : ""}
-              <div id="stageMedia" style="position:absolute;inset:0;overflow:hidden">${media(views[0], true)}</div>
+              <span id="noteSlot">${noteHtml()}</span>
+              <div id="stageMedia" style="position:absolute;inset:0;overflow:hidden">${media(views[0])}</div>
               <span class="lbl" id="stageLbl">${views[0].label}</span>
             </div>
           </div>
@@ -71,12 +88,16 @@
           <div class="price">${fmt(p.price)}</div>
           <p class="d">${p.desc}</p>
           <div class="opt">
-            <h4>${byClosure(p) ? "Closure" : "Length"}</h4>
-            <div class="chips">${siblings.map(s => `<a href="product.html?p=${s.id}" class="${s.id === p.id ? "on" : ""}">${primaryLabel(s)}</a>`).join("")}</div>
+            ${colors
+              ? `<h4>Colour<em id="colorLbl">${colorName() || "Choose a colour"}</em></h4>
+                 <div class="swatches" id="swatches">${colors.map(k => `<button class="sw ${k.id === colorId ? "on" : ""}" data-id="${k.id}" aria-label="${k.name}"><i style="background:${k.css}"></i>${k.name}</button>`).join("")}</div>`
+              : `<h4>${byClosure(p) ? "Closure" : "Length"}</h4>
+                 <div class="chips">${siblings.map(s => `<a href="product.html?p=${s.id}" class="${s.id === p.id ? "on" : ""}">${primaryLabel(s)}</a>`).join("")}</div>`}
           </div>
-          <button class="addbig" onclick="addToBag('${p.name.replace(/'/g, "\\'")}')">Add to bag</button>
+          <button class="addbig" id="addBtn">Add to bag</button>
           <div class="det">
             <div><span>Texture</span>${c.name}</div>
+            ${colors ? `<div><span>Colour</span><b id="colorDet" style="font-weight:400">${colorName() || "Choose above"}</b></div>` : ""}
             ${byClosure(p) ? `<div><span>Closure</span>${p.closure}</div>` : ""}
             <div><span>Length</span>${p.length}″</div>
             <div><span>${byClosure(p) ? "Lace type" : "Lace"}</span>${p.lace}</div>
@@ -91,14 +112,35 @@
       <div class="grid">${related.map(card).join("")}</div>
     </div>`;
 
-    // switch views
-    const thumbs = main.querySelectorAll(".thumbs button");
-    thumbs.forEach(b => b.addEventListener("click", () => {
-      const v = views[+b.dataset.i];
-      thumbs.forEach(t => t.classList.toggle("on", t === b));
-      document.getElementById("stageMedia").innerHTML = media(v, true);
-      document.getElementById("stageLbl").textContent = v.label;
-    }));
+    const show = i => {
+      current = i;
+      document.querySelectorAll("#thumbs button").forEach(t => t.classList.toggle("on", +t.dataset.i === i));
+      document.getElementById("stageMedia").innerHTML = media(views[i]);
+      document.getElementById("stageLbl").textContent = views[i].label;
+    };
+    document.getElementById("thumbs").addEventListener("click", e => {
+      const b = e.target.closest("button"); if (b) show(+b.dataset.i);
+    });
+
+    if (colors) {
+      document.getElementById("swatches").addEventListener("click", e => {
+        const b = e.target.closest(".sw"); if (!b) return;
+        colorId = b.dataset.id;
+        document.querySelectorAll("#swatches .sw").forEach(s => s.classList.toggle("on", s === b));
+        document.getElementById("colorLbl").textContent = colorName();
+        document.getElementById("colorDet").textContent = colorName();
+        views = buildViews();
+        document.getElementById("thumbs").innerHTML = thumbsHtml();
+        document.getElementById("noteSlot").innerHTML = noteHtml();
+        show(current);
+        history.replaceState(null, "", `?p=${p.id}&colour=${colorId}`);
+      });
+    }
+
+    document.getElementById("addBtn").addEventListener("click", () => {
+      if (colors && !colorId) { toast("Please choose a colour first"); return; }
+      addToBag(p.name + (colorName() ? " (" + colorName() + ")" : ""));
+    });
   }
 </script>
 </body>

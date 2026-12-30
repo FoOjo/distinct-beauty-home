@@ -29,6 +29,16 @@ const CATEGORIES = {
   "pixie-curls": {
     name: "Pixie Curls", g: "#3a2a20,#b07a52", image: "images/pixie-curls-side2.jpg",
     primary: "closure",
+    /* Colour options. Photos for each colour live at images/pixie-curls-<id>-<view>.jpg
+       (views: front, side, back, side2). Replace them with real photos any time. */
+    colors: [
+      { id: "chestnut-brown", name: "Chestnut Brown", css: "#7a3f1f" },
+      { id: "piano",          name: "Piano",          css: "repeating-linear-gradient(90deg,#141414 0 5px,#b98a45 5px 7px)" },
+      { id: "burgundy",       name: "Burgundy",       css: "#7a1230" },
+      { id: "darkroot-brown", name: "Darkroot Brown", css: "linear-gradient(180deg,#25150d,#9a6330)" },
+      { id: "honey-brown",    name: "Honey Brown",    css: "#b97c32" }
+    ],
+    colorPrefix: "images/pixie-curls-",
     intro: "Short, bouncy curls that are light, playful and full of personality.",
     best: { name: "Signature Pixie Curls HD Lace", length: 8, price: 150000, closure: "5x5",
       desc: "Picture a golden Sunday afternoon at an open-air art market in Lagos. You wander between the stalls with an iced drink in your hand, the breeze on your neck, and your pixie curls bouncing with every step. Light, cheeky and effortlessly stylish, with nothing to pin and nothing to fuss over." },
@@ -104,6 +114,9 @@ Object.values(PRODUCTS).filter(p => p.cat === "pixie-curls").forEach(p => {
 /* Helpers */
 const catOf = p => CATEGORIES[p.cat];
 const byClosure = p => catOf(p).primary === "closure";
+const hasColors = p => !!catOf(p).colors;
+const COLOR_VIEWS = ["front", "side", "back", "side2"];
+const colorPhotos = (p, colorId) => COLOR_VIEWS.map(v => catOf(p).colorPrefix + colorId + "-" + v + ".jpg");
 const CLOSURE_ORDER = ["2x6","4x4","5x5","6x6","13x4","13x6"];
 /* label for the main differentiator: closure for Bone Straight, length for the rest */
 const primaryLabel = p => byClosure(p) ? p.closure : p.length + "″";
