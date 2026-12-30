@@ -233,7 +233,7 @@
   // Edit this list to change products. img: add a photo URL to replace the colour block.
   const products=[
     {brand:"Distinct",name:"Body Wave Lace Front 22\"",price:285000,tag:"New",g:"#3a2418,#8a5a3c"},
-    {brand:"Distinct",name:"Bone Straight Closure Wig 26\"",price:320000,tag:"New",g:"#1c1412,#6d4a38"},
+    {brand:"Distinct",name:"Signature Bone Straight HD Lace",meta:"2x6 closure · 26\"",price:320000,tag:"Best seller",g:"#1c1412,#6d4a38",img:"images/bone-straight-front.jpg",href:"product.html?p=bone-straight-26"},
     {brand:"Distinct",name:"Curly Bob 12\" Glueless",price:165000,old:210000,tag:"Sale",g:"#5b3a26,#c79a6d"},
     {brand:"Distinct",name:"Honey Blonde 613 Frontal 24\"",price:360000,tag:"New",g:"#6b3b2a,#d9a07c"},
     {brand:"Distinct",name:"Deep Wave Bundle Set (3)",price:245000,g:"#2b1a12,#a8734f"},
@@ -247,8 +247,8 @@
     <article class="prod">
       ${p.tag?`<span class="tag ${p.tag==="Sale"?"sale":""}">${p.tag}</span>`:""}
       <button class="heart" aria-label="Add to wishlist" data-i="${i}">♡</button>
-      <a href="#"><div class="ph" style="--g:linear-gradient(160deg,${p.g})">${p.img?`<img src="${p.img}" alt="${p.name}">`:""}<em>Photo</em></div></a>
-      <div class="brand">${p.brand}</div><div class="name">${p.name}</div>
+      <a href="${p.href||"#"}"><div class="ph" style="--g:linear-gradient(160deg,${p.g})">${p.img?`<img src="${p.img}" alt="${p.name}">`:"<em>Photo</em>"}</div></a>
+      <div class="brand">${p.brand}</div><div class="name">${p.name}</div>${p.meta?`<div class="name">${p.meta}</div>`:""}
       <div class="price">${fmt(p.price)}${p.old?`<s>${fmt(p.old)}</s>`:""}</div>
       <button class="add">Add to bag</button>
     </article>`).join("");
