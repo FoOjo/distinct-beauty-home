@@ -32,13 +32,13 @@ const CATEGORIES = {
     ],
     colorPrefix: "images/bone-straight-", colorViews: ["front", "side", "back"], defaultColor: "black",
     intro: "Sleek, glass-smooth lengths that fall like silk.",
-    best: { name: "Signature Bone Straight HD Lace", length: 26, price: 320000, closure: "2x6",
+    best: { name: "Signature Bone Straight HD Lace", length: 22, price: 270000, closure: "2x6",
       desc: "Imagine a Monday morning in a glass-walled boardroom in Lekki. Sunlight pours across the table and every head turns as you present, your hair falling sleek and sharp past your shoulders. Or a late dinner in Ikoyi where the candlelight catches every strand. Polished, powerful, and unmistakably yours." },
-    range: [[10,150000],[12,165000],[14,185000],[16,205000],[18,225000],[20,245000],[22,270000],[24,295000],[28,355000],[30,390000]]
+    range: [[10,150000],[12,165000],[14,185000],[16,205000],[18,225000],[20,245000],[24,295000],[26,320000],[28,355000],[30,390000]]
   },
   "pixie-curls": {
     name: "Pixie Curls", g: "#3a2a20,#b07a52", image: "images/pixie-curls-side2.jpg",
-    primary: "closure",
+    closure: "5x5", lengthPicker: true,   // differentiated by length AND colour
     /* Colour options. Photos for each colour live at images/pixie-curls-<id>-<view>.jpg
        (views: front, side, back, side2). Replace them with real photos any time. */
     lace: "HD lace", defaultColor: "black", colorViews: ["front", "side", "back", "side2"],
@@ -51,10 +51,10 @@ const CATEGORIES = {
       { id: "honey-brown",    name: "Honey Brown",    css: "#b97c32" }
     ],
     colorPrefix: "images/pixie-curls-",
-    intro: "Short, bouncy curls that are light, playful and full of personality.",
-    best: { name: "Signature Pixie Curls HD Lace", length: 8, price: 150000, closure: "5x5",
-      desc: "Picture a golden Sunday afternoon at an open-air art market in Lagos. You wander between the stalls with an iced drink in your hand, the breeze on your neck, and your pixie curls bouncing with every step. Light, cheeky and effortlessly stylish, with nothing to pin and nothing to fuss over." },
-    range: [[5,105000,"2x6"],[6,115000,"4x4"],[7,140000,"6x6"],[10,165000,"13x4"],[12,185000,"13x6"]]
+    intro: "Bouncy, defined curls full of personality.",
+    best: { name: "Signature Pixie Curls HD Lace", length: 18, price: 185000, closure: "5x5",
+      desc: "Picture a golden Sunday afternoon at an open-air art market in Lagos. You wander between the stalls with an iced drink in your hand, the breeze on your neck, and your pixie curls bouncing with every step. Full, cheeky and effortlessly stylish, with nothing to pin and nothing to fuss over." },
+    range: [[12,140000],[14,155000],[16,170000],[20,205000],[22,225000],[24,250000],[26,275000],[28,300000],[30,330000]]
   },
   "deep-curls": {
     name: "Deep Curls", g: "#5b3a26,#c79a6d", image: "",
@@ -99,7 +99,7 @@ Object.entries(CATEGORIES).forEach(([slug, c]) => {
     lace: c.lace || LACES[i % LACES.length],
     density: DENSITIES[i % DENSITIES.length],
     images: [],      // e.g. ["images/bone-straight-front.jpg","images/bone-straight-side.jpg","...back.jpg","...close.jpg"]
-    video: ""        // e.g. "videos/bone-straight-26.mp4"
+    video: ""        // e.g. "videos/bone-straight-22.mp4"
   };
   mk(`${slug}-${c.best.length}`, c.best.name, c.best.length, c.best.price, c.best.desc, true, 0, c.best.closure);
   c.range.forEach(([len, price, closure], i) => mk(`${slug}-${len}`,
@@ -120,8 +120,15 @@ Object.values(PRODUCTS).filter(p => p.cat === "pixie-curls").forEach(p => {
 });
 
 /* Example of adding your own photos/video to one product:
-   PRODUCTS["bone-straight-26"].images = ["images/a.jpg","images/b.jpg","images/c.jpg","images/d.jpg"];
-   PRODUCTS["bone-straight-26"].video  = "videos/bone-straight-26.mp4";            */
+   PRODUCTS["bone-straight-22"].images = ["images/a.jpg","images/b.jpg","images/c.jpg","images/d.jpg"];
+   PRODUCTS["bone-straight-22"].video  = "videos/bone-straight-22.mp4";            */
+
+/* Hair colours used to draw the length guide (id -> [top colour, bottom colour]) */
+const HAIR_FILL = {
+  "black": ["#161616"], "ombre": ["#2a1a10", "#d2a24a"], "chestnut": ["#7a3f1f"], "chestnut-brown": ["#7a3f1f"],
+  "piano": ["#1a1a1a", "#8f6b35"], "burgundy": ["#7a1230"], "darkroot-brown": ["#25150d", "#a56a33"],
+  "orange": ["#d9631a"], "blonde": ["#e6cc85"], "honey-brown": ["#b97c32"]
+};
 
 /* Helpers */
 const catOf = p => CATEGORIES[p.cat];

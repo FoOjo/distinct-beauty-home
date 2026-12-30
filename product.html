@@ -17,6 +17,10 @@
   .sw:hover i{box-shadow:0 0 0 1px var(--ink)}
   .sw.on i{box-shadow:0 0 0 2px var(--ink)}
   .sw.on{font-weight:700}
+  .guide{display:flex;gap:18px;align-items:center;border:1px solid var(--line);padding:14px 16px}
+  .guide svg{flex:0 0 auto;height:230px;width:auto}
+  .guide p{font-size:13px;color:var(--muted);line-height:1.6}
+  .guide p b{color:var(--ink)}
   .opt h4 em{font-style:normal;font-weight:400;letter-spacing:.04em;text-transform:none;color:var(--muted);margin-left:8px}
 </style>
 </head>
@@ -97,6 +101,7 @@
               : `<h4>${byClosure(p) ? "Closure" : "Length"}</h4>
                  <div class="chips">${siblings.map(s => `<a href="product.html?p=${s.id}" class="${s.id === p.id ? "on" : ""}">${primaryLabel(s)}</a>`).join("")}</div>`}
           </div>
+          ${c.lengthPicker ? `<div class="opt"><h4>Length guide</h4><div class="guide"><div id="guideSvg"></div><p id="guideTxt"></p></div></div>` : ""}
           <button class="addbig" id="addBtn">Add to bag</button>
           <div class="det">
             <div><span>Texture</span>${c.name}</div>
@@ -114,6 +119,36 @@
       <div class="sec-head"><div><h2>More ${c.name}</h2></div></div>
       <div class="grid">${related.map(card).join("")}</div>
     </div>`;
+
+    // Length guide: a body outline with the hair drawn to scale (hair is measured from the hairline).
+    const drawGuide = () => {
+      const box = document.getElementById("guideSvg"); if (!box) return;
+      const PX = 7, ROOT = 27, MAXL = 32;                // 1 inch = 7 units; hairline sits 27 units below the crown
+      const end = ROOT + p.length * PX, ref = ROOT + c.best.length * PX;
+      const fill = HAIR_FILL[colorId] || ["#161616"];
+      const prof = [[27,58,62],[73,56,62],[94,46,66],[240,44,68]];    // [y, outer x, inner x] of the left curtain
+      const at = (y, k) => { for (let i = 1; i < prof.length; i++) if (y <= prof[i][0]) { const a = prof[i-1], b = prof[i], t = (y - a[0]) / (b[0] - a[0]); return a[k] + (b[k] - a[k]) * t; } return prof[prof.length-1][k]; };
+      const ys = []; for (let y = ROOT; y < end; y += 6) ys.push(y); ys.push(end);
+      const outer = ys.map(y => [at(y,1), y]), inner = ys.map(y => [at(y,2), y]).reverse();
+      const left = [...outer, ...inner].map(q => q.join(",")).join(" ");
+      const right = [...outer, ...inner].map(q => (160 - q[0]) + "," + q[1]).join(" ");
+      const gid = "hg";
+      const stops = fill.length > 1 ? `<stop offset="0" stop-color="${fill[0]}"/><stop offset="1" stop-color="${fill[1]}"/>` : `<stop stop-color="${fill[0]}"/>`;
+      const marks = [[73,"Chin"],[94,"Shoulder"],[164,"Bust"],[220,"Waist"]].map(([y,t]) => `<line x1="2" x2="10" y1="${y}" y2="${y}" stroke="#bbb"/><text x="13" y="${y+3}" font-size="8" fill="#999">${t}</text>`).join("");
+      box.innerHTML = `<svg viewBox="0 0 160 ${ROOT + MAXL * PX + 10}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${p.length} inch hair length guide">
+        <defs><linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="0" y1="${ROOT}" x2="0" y2="${end}">${stops}</linearGradient></defs>
+        <path d="M80 94 C40 94 34 112 34 150 L40 226 C46 262 40 280 36 296 L124 296 C120 280 114 262 120 226 L126 150 C126 112 120 94 80 94Z" fill="#e8dccf"/>
+        <rect x="71" y="70" width="18" height="30" fill="#e0d2c3"/>
+        <ellipse cx="80" cy="40" rx="27" ry="31" fill="url(#${gid})"/>
+        <ellipse cx="80" cy="42" rx="17" ry="28" fill="#efe3d6"/>
+        <polygon points="${left}" fill="url(#${gid})"/><polygon points="${right}" fill="url(#${gid})"/>
+        ${marks}
+        <line x1="20" x2="140" y1="${ref}" y2="${ref}" stroke="#8a5a3c" stroke-dasharray="3 3"/>
+        <text x="142" y="${ref+3}" font-size="8" fill="#8a5a3c">photo</text>
+      </svg>`;
+      document.getElementById("guideTxt").innerHTML = `<b>${p.length}″</b>${colorName() ? " in " + colorName() : ""}<br>Measured from the hairline. The dashed line marks the <b>${c.best.length}″</b> length shown in our photos.`;
+    };
+    drawGuide();
 
     const show = i => {
       current = i;
@@ -136,6 +171,7 @@
         document.getElementById("thumbs").innerHTML = thumbsHtml();
         document.getElementById("noteSlot").innerHTML = noteHtml();
         show(current);
+        drawGuide();
         document.querySelectorAll("#lengths a").forEach(a => a.href = hrefFor(PRODUCTS[a.dataset.pid]));
         history.replaceState(null, "", `?p=${p.id}&colour=${colorId}`);
       });
