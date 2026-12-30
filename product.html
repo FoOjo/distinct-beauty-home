@@ -30,7 +30,7 @@
     const related = siblings.filter(x => x.id !== p.id).slice(0, 4);
 
     // One entry per view. Uses your own photo if given, else the category photo zoomed.
-    const views = VIEWS.map((label, i) => {
+    const views = (p.viewLabels || VIEWS).map((label, i) => {
       const own = p.images[i];
       const src = own || c.image || "";
       return { label, src, own: !!own, cls: own ? "" : "fb" + i };

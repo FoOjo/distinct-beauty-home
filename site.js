@@ -27,7 +27,7 @@ const CATEGORIES = {
     range: [[16,160000,"4x4"],[20,205000,"5x5"],[22,240000,"6x6"],[28,360000,"13x4"],[32,410000,"13x6"]]
   },
   "pixie-curls": {
-    name: "Pixie Curls", g: "#3a2a20,#b07a52", image: "",
+    name: "Pixie Curls", g: "#3a2a20,#b07a52", image: "images/pixie-curls-side2.jpg",
     primary: "closure",
     intro: "Short, bouncy curls that are light, playful and full of personality.",
     best: { name: "Signature Pixie Curls HD Lace", length: 8, price: 150000, closure: "5x5",
@@ -89,6 +89,12 @@ Object.entries(CATEGORIES).forEach(([slug, c]) => {
    Close-up is left empty, so a zoomed crop is used until you add one. */
 Object.values(PRODUCTS).filter(p => p.cat === "bone-straight").forEach(p => {
   p.images = ["images/bone-straight-front.jpg", "images/bone-straight-side.jpg", "images/bone-straight-back.jpg"];
+});
+
+/* Real photos for Pixie Curls (order: Front, Side, Back, Three-quarter) */
+Object.values(PRODUCTS).filter(p => p.cat === "pixie-curls").forEach(p => {
+  p.images = ["images/pixie-curls-front.jpg", "images/pixie-curls-side.jpg", "images/pixie-curls-back.jpg", "images/pixie-curls-side2.jpg"];
+  p.viewLabels = ["Front", "Side", "Back", "Three-quarter"];
 });
 
 /* Example of adding your own photos/video to one product:
