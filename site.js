@@ -20,21 +20,11 @@ const CATEGORIES = {
   },
   "bone-straight": {
     name: "Bone Straight", g: "#1c1412,#6d4a38", image: "images/bone-straight.jpg",
-    lace: "HD lace", closure: "2x6", lengthPicker: true,   // differentiated by length AND colour
-    colors: [
-      { id: "black",          name: "Black",          css: "#121212" },
-      { id: "ombre",          name: "Ombre",          css: "linear-gradient(180deg,#2a1a10,#c9993f)" },
-      { id: "chestnut",       name: "Chestnut",       css: "#7a3f1f" },
-      { id: "burgundy",       name: "Burgundy",       css: "#7a1230" },
-      { id: "darkroot-brown", name: "Darkroot Brown", css: "linear-gradient(180deg,#25150d,#9a6330)" },
-      { id: "orange",         name: "Orange",         css: "#d9631a" },
-      { id: "blonde",         name: "Blonde",         css: "#e6cc85" }
-    ],
-    colorPrefix: "images/bone-straight-", colorViews: ["front", "side", "back"], defaultColor: "black",
+    primary: "closure", idBy: "closure", lace: "HD lace",   // variants differ by closure type only
     intro: "Sleek, glass-smooth lengths that fall like silk.",
     best: { name: "Signature Bone Straight HD Lace", length: 22, price: 270000, closure: "2x6",
       desc: "Imagine a Monday morning in a glass-walled boardroom in Lekki. Sunlight pours across the table and every head turns as you present, your hair falling sleek and sharp past your shoulders. Or a late dinner in Ikoyi where the candlelight catches every strand. Polished, powerful, and unmistakably yours." },
-    range: [[10,150000],[12,165000],[14,185000],[16,205000],[18,225000],[20,245000],[24,295000],[26,320000],[28,355000],[30,390000]]
+    range: [[22,240000,"4x4"],[22,255000,"5x5"],[22,285000,"6x6"],[22,330000,"13x4"],[22,360000,"13x6"]]
   },
   "pixie-curls": {
     name: "Pixie Curls", g: "#3a2a20,#b07a52", image: "images/pixie-curls-side2.jpg",
@@ -99,10 +89,10 @@ Object.entries(CATEGORIES).forEach(([slug, c]) => {
     lace: c.lace || LACES[i % LACES.length],
     density: DENSITIES[i % DENSITIES.length],
     images: [],      // e.g. ["images/bone-straight-front.jpg","images/bone-straight-side.jpg","...back.jpg","...close.jpg"]
-    video: ""        // e.g. "videos/bone-straight-22.mp4"
+    video: ""        // e.g. "videos/bone-straight-2x6.mp4"
   };
-  mk(`${slug}-${c.best.length}`, c.best.name, c.best.length, c.best.price, c.best.desc, true, 0, c.best.closure);
-  c.range.forEach(([len, price, closure], i) => mk(`${slug}-${len}`,
+  mk(`${slug}-${c.idBy === "closure" ? c.best.closure : c.best.length}`, c.best.name, c.best.length, c.best.price, c.best.desc, true, 0, c.best.closure);
+  c.range.forEach(([len, price, closure], i) => mk(`${slug}-${c.idBy === "closure" ? closure : len}`,
     closure ? `${c.name} ${closure} Closure` : `${c.name} ${len}″`, len, price,
     `A ${len}-inch ${c.name.toLowerCase()} wig${closure ? " with a " + closure + " closure" : ""} in 100% human hair. ${c.intro} Pre-plucked hairline, bleached knots and an adjustable cap, ready to wear straight from the box.`,
     false, i + 1, closure));
@@ -120,8 +110,8 @@ Object.values(PRODUCTS).filter(p => p.cat === "pixie-curls").forEach(p => {
 });
 
 /* Example of adding your own photos/video to one product:
-   PRODUCTS["bone-straight-22"].images = ["images/a.jpg","images/b.jpg","images/c.jpg","images/d.jpg"];
-   PRODUCTS["bone-straight-22"].video  = "videos/bone-straight-22.mp4";            */
+   PRODUCTS["bone-straight-2x6"].images = ["images/a.jpg","images/b.jpg","images/c.jpg","images/d.jpg"];
+   PRODUCTS["bone-straight-2x6"].video  = "videos/bone-straight-2x6.mp4";            */
 
 /* Hair colours used to draw the length guide (id -> [top colour, bottom colour]) */
 const HAIR_FILL = {
