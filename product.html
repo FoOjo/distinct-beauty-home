@@ -101,7 +101,7 @@
           <h1>${p.name}</h1>
           <div class="price" id="priceEl">${fmt(priceNow())}</div>
           <p class="d" id="descEl">${descNow()}</p>
-          ${byClosure(p) ? `<div class="opt"><h4>Closure</h4>
+          ${byClosure(p) && !c.hideClosurePicker ? `<div class="opt"><h4>Closure</h4>
             <div class="chips" id="closures">${siblings.map(s => `<a href="${hrefFor(s)}" data-pid="${s.id}" class="${s.id === p.id ? "on" : ""}">${primaryLabel(s)}</a>`).join("")}</div></div>` : ""}
           ${c.lengthSelect ? `<div class="opt"><h4>Length<em id="lenLbl">${len}″</em></h4>
             <div class="chips" id="lens">${c.lengths.map(n => `<button class="chipb ${n === len ? "on" : ""}" data-len="${n}">${n}″</button>`).join("")}</div></div>` : ""}

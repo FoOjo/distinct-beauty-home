@@ -20,7 +20,7 @@ const CATEGORIES = {
   },
   "bone-straight": {
     name: "Bone Straight", g: "#1c1412,#6d4a38", image: "images/bone-straight.jpg",
-    primary: "closure", idBy: "closure", lace: "HD lace",   // each product = one closure type
+    primary: "closure", idBy: "closure", hideClosurePicker: true, lace: "HD lace",   // each product = one closure type
     /* ...and every closure product can be bought in any of these lengths and colours (chosen on its page) */
     lengthSelect: true, lengths: [10,12,14,16,18,20,22,24,26,28,30],
     colors: [
