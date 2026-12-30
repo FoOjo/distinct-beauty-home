@@ -20,7 +20,19 @@ const CATEGORIES = {
   },
   "bone-straight": {
     name: "Bone Straight", g: "#1c1412,#6d4a38", image: "images/bone-straight.jpg",
-    primary: "closure", idBy: "closure", lace: "HD lace",   // variants differ by closure type only
+    primary: "closure", idBy: "closure", lace: "HD lace",   // each product = one closure type
+    /* ...and every closure product can be bought in any of these lengths and colours (chosen on its page) */
+    lengthSelect: true, lengths: [10,12,14,16,18,20,22,24,26,28,30],
+    colors: [
+      { id: "black",          name: "Black",          css: "#121212" },
+      { id: "ombre",          name: "Ombre",          css: "linear-gradient(180deg,#2a1a10,#c9993f)" },
+      { id: "chestnut",       name: "Chestnut",       css: "#7a3f1f" },
+      { id: "burgundy",       name: "Burgundy",       css: "#7a1230" },
+      { id: "darkroot-brown", name: "Darkroot Brown", css: "linear-gradient(180deg,#25150d,#9a6330)" },
+      { id: "orange",         name: "Orange",         css: "#d9631a" },
+      { id: "blonde",         name: "Blonde",         css: "#e6cc85" }
+    ],
+    colorPrefix: "images/bone-straight-", colorViews: ["front", "side", "back"], defaultColor: "black",
     intro: "Sleek, glass-smooth lengths that fall like silk.",
     best: { name: "Signature Bone Straight HD Lace", length: 22, price: 270000, closure: "2x6",
       desc: "Imagine a Monday morning in a glass-walled boardroom in Lekki. Sunlight pours across the table and every head turns as you present, your hair falling sleek and sharp past your shoulders. Or a late dinner in Ikoyi where the candlelight catches every strand. Polished, powerful, and unmistakably yours." },
@@ -112,6 +124,10 @@ Object.values(PRODUCTS).filter(p => p.cat === "pixie-curls").forEach(p => {
 /* Example of adding your own photos/video to one product:
    PRODUCTS["bone-straight-2x6"].images = ["images/a.jpg","images/b.jpg","images/c.jpg","images/d.jpg"];
    PRODUCTS["bone-straight-2x6"].video  = "videos/bone-straight-2x6.mp4";            */
+
+/* Price of a length relative to the 22" price (used when length is chosen on the product page) */
+const LEN_FACTOR = {10:.556,12:.611,14:.685,16:.759,18:.833,20:.907,22:1,24:1.093,26:1.185,28:1.315,30:1.444};
+const priceForLength = (p, len) => Math.round(p.price * (LEN_FACTOR[len] / LEN_FACTOR[p.length]) / 1000) * 1000;
 
 /* Hair colours used to draw the length guide (id -> [top colour, bottom colour]) */
 const HAIR_FILL = {

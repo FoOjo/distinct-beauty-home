@@ -21,6 +21,10 @@
   .guide svg{flex:0 0 auto;height:230px;width:auto}
   .guide p{font-size:13px;color:var(--muted);line-height:1.6}
   .guide p b{color:var(--ink)}
+  .chipb{border:1px solid var(--line);padding:9px 14px;font-size:13px;background:#fff}
+  .chipb:hover{border-color:var(--ink)}
+  .chipb.on{border-color:var(--ink);background:var(--ink);color:#fff}
+  .opt{margin-bottom:22px}
   .opt h4 em{font-style:normal;font-weight:400;letter-spacing:.04em;text-transform:none;color:var(--muted);margin-left:8px}
 </style>
 </head>
@@ -45,7 +49,12 @@
       const want = qs("colour");
       colorId = colors.some(k => k.id === want) ? want : (c.defaultColor || null);
     }
-    const hrefFor = s => `product.html?p=${s.id}${colorId ? "&colour=" + colorId : ""}`;
+    let len = p.length;
+    if (c.lengthSelect && c.lengths.includes(+qs("len"))) len = +qs("len");
+    const hrefFor = s => `product.html?p=${s.id}${colorId ? "&colour=" + colorId : ""}${c.lengthSelect ? "&len=" + len : ""}`;
+    const priceNow = () => c.lengthSelect ? priceForLength(p, len) : p.price;
+    const descNow = () => p.best ? p.desc : p.desc.replace(`A ${p.length}-inch`, `A ${len}-inch`);
+    const syncUrl = () => history.replaceState(null, "", `?p=${p.id}${colorId ? "&colour=" + colorId : ""}${c.lengthSelect ? "&len=" + len : ""}`);
     const colorName = () => colors && colorId ? colors.find(k => k.id === colorId).name : null;
 
     // One entry per view. Uses the chosen colour's photos, else your own photos, else the category photo zoomed.
@@ -90,24 +99,25 @@
         <div class="info">
           ${p.best ? `<span class="badge" style="margin-bottom:10px">Best seller</span>` : ""}
           <h1>${p.name}</h1>
-          <div class="price">${fmt(p.price)}</div>
-          <p class="d">${p.desc}</p>
-          <div class="opt">
-            ${c.lengthPicker ? `<h4>Length</h4>
-              <div class="chips" id="lengths" style="margin-bottom:22px">${siblings.map(s => `<a href="${hrefFor(s)}" data-pid="${s.id}" class="${s.id === p.id ? "on" : ""}">${s.length}″</a>`).join("")}</div>` : ""}
-            ${colors
-              ? `<h4>Colour<em id="colorLbl">${colorName() || "Choose a colour"}</em></h4>
-                 <div class="swatches" id="swatches">${colors.map(k => `<button class="sw ${k.id === colorId ? "on" : ""}" data-id="${k.id}" aria-label="${k.name}"><i style="background:${k.css}"></i>${k.name}</button>`).join("")}</div>`
-              : `<h4>${byClosure(p) ? "Closure" : "Length"}</h4>
-                 <div class="chips">${siblings.map(s => `<a href="product.html?p=${s.id}" class="${s.id === p.id ? "on" : ""}">${primaryLabel(s)}</a>`).join("")}</div>`}
-          </div>
-          ${c.lengthPicker ? `<div class="opt"><h4>Length guide</h4><div class="guide"><div id="guideSvg"></div><p id="guideTxt"></p></div></div>` : ""}
+          <div class="price" id="priceEl">${fmt(priceNow())}</div>
+          <p class="d" id="descEl">${descNow()}</p>
+          ${byClosure(p) ? `<div class="opt"><h4>Closure</h4>
+            <div class="chips" id="closures">${siblings.map(s => `<a href="${hrefFor(s)}" data-pid="${s.id}" class="${s.id === p.id ? "on" : ""}">${primaryLabel(s)}</a>`).join("")}</div></div>` : ""}
+          ${c.lengthSelect ? `<div class="opt"><h4>Length<em id="lenLbl">${len}″</em></h4>
+            <div class="chips" id="lens">${c.lengths.map(n => `<button class="chipb ${n === len ? "on" : ""}" data-len="${n}">${n}″</button>`).join("")}</div></div>` : ""}
+          ${c.lengthPicker ? `<div class="opt"><h4>Length</h4>
+            <div class="chips" id="lengths">${siblings.map(s => `<a href="${hrefFor(s)}" data-pid="${s.id}" class="${s.id === p.id ? "on" : ""}">${s.length}″</a>`).join("")}</div></div>` : ""}
+          ${colors ? `<div class="opt"><h4>Colour<em id="colorLbl">${colorName() || "Choose a colour"}</em></h4>
+            <div class="swatches" id="swatches">${colors.map(k => `<button class="sw ${k.id === colorId ? "on" : ""}" data-id="${k.id}" aria-label="${k.name}"><i style="background:${k.css}"></i>${k.name}</button>`).join("")}</div></div>` : ""}
+          ${!byClosure(p) && !colors && !c.lengthPicker ? `<div class="opt"><h4>Length</h4>
+            <div class="chips">${siblings.map(s => `<a href="product.html?p=${s.id}" class="${s.id === p.id ? "on" : ""}">${s.length}″</a>`).join("")}</div></div>` : ""}
+          ${c.lengthPicker || c.lengthSelect ? `<div class="opt"><h4>Length guide</h4><div class="guide"><div id="guideSvg"></div><p id="guideTxt"></p></div></div>` : ""}
           <button class="addbig" id="addBtn">Add to bag</button>
           <div class="det">
             <div><span>Texture</span>${c.name}</div>
             ${colors ? `<div><span>Colour</span><b id="colorDet" style="font-weight:400">${colorName() || "Choose above"}</b></div>` : ""}
             ${p.closure ? `<div><span>Closure</span>${p.closure}</div>` : ""}
-            <div><span>Length</span>${p.length}″</div>
+            <div><span>Length</span><b id="lenDet" style="font-weight:400">${len}″</b></div>
             <div><span>${c.lace ? "Lace type" : "Lace"}</span>${p.lace}</div>
             <div><span>Density</span>${p.density}</div>
             <div><span>Hair</span>100% human, pre-plucked</div>
@@ -124,7 +134,7 @@
     const drawGuide = () => {
       const box = document.getElementById("guideSvg"); if (!box) return;
       const PX = 7, ROOT = 27, MAXL = 32;                // 1 inch = 7 units; hairline sits 27 units below the crown
-      const end = ROOT + p.length * PX, ref = ROOT + c.best.length * PX;
+      const end = ROOT + len * PX, ref = ROOT + c.best.length * PX;
       const fill = HAIR_FILL[colorId] || ["#161616"];
       const prof = [[27,58,62],[73,56,62],[94,46,66],[240,44,68]];    // [y, outer x, inner x] of the left curtain
       const at = (y, k) => { for (let i = 1; i < prof.length; i++) if (y <= prof[i][0]) { const a = prof[i-1], b = prof[i], t = (y - a[0]) / (b[0] - a[0]); return a[k] + (b[k] - a[k]) * t; } return prof[prof.length-1][k]; };
@@ -135,7 +145,7 @@
       const gid = "hg";
       const stops = fill.length > 1 ? `<stop offset="0" stop-color="${fill[0]}"/><stop offset="1" stop-color="${fill[1]}"/>` : `<stop stop-color="${fill[0]}"/>`;
       const marks = [[73,"Chin"],[94,"Shoulder"],[164,"Bust"],[220,"Waist"]].map(([y,t]) => `<line x1="2" x2="10" y1="${y}" y2="${y}" stroke="#bbb"/><text x="13" y="${y+3}" font-size="8" fill="#999">${t}</text>`).join("");
-      box.innerHTML = `<svg viewBox="0 0 160 ${ROOT + MAXL * PX + 10}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${p.length} inch hair length guide">
+      box.innerHTML = `<svg viewBox="0 0 160 ${ROOT + MAXL * PX + 10}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${len} inch hair length guide">
         <defs><linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="0" y1="${ROOT}" x2="0" y2="${end}">${stops}</linearGradient></defs>
         <path d="M80 94 C40 94 34 112 34 150 L40 226 C46 262 40 280 36 296 L124 296 C120 280 114 262 120 226 L126 150 C126 112 120 94 80 94Z" fill="#e8dccf"/>
         <rect x="71" y="70" width="18" height="30" fill="#e0d2c3"/>
@@ -146,10 +156,23 @@
         <line x1="20" x2="140" y1="${ref}" y2="${ref}" stroke="#8a5a3c" stroke-dasharray="3 3"/>
         <text x="142" y="${ref+3}" font-size="8" fill="#8a5a3c">photo</text>
       </svg>`;
-      document.getElementById("guideTxt").innerHTML = `<b>${p.length}″</b>${colorName() ? " in " + colorName() : ""}<br>Measured from the hairline. The dashed line marks the <b>${c.best.length}″</b> length shown in our photos.`;
+      document.getElementById("guideTxt").innerHTML = `<b>${len}″</b>${colorName() ? " in " + colorName() : ""}<br>Measured from the hairline. The dashed line marks the <b>${c.best.length}″</b> length shown in our photos.`;
     };
     drawGuide();
 
+    const relink = () => document.querySelectorAll("#lengths a, #closures a").forEach(a => a.href = hrefFor(PRODUCTS[a.dataset.pid]));
+    if (c.lengthSelect) {
+      document.getElementById("lens").addEventListener("click", e => {
+        const b = e.target.closest("button"); if (!b) return;
+        len = +b.dataset.len;
+        document.querySelectorAll("#lens button").forEach(x => x.classList.toggle("on", x === b));
+        document.getElementById("lenLbl").textContent = len + "″";
+        document.getElementById("lenDet").textContent = len + "″";
+        document.getElementById("priceEl").textContent = fmt(priceNow());
+        document.getElementById("descEl").textContent = descNow();
+        drawGuide(); relink(); syncUrl();
+      });
+    }
     const show = i => {
       current = i;
       document.querySelectorAll("#thumbs button").forEach(t => t.classList.toggle("on", +t.dataset.i === i));
@@ -172,14 +195,13 @@
         document.getElementById("noteSlot").innerHTML = noteHtml();
         show(current);
         drawGuide();
-        document.querySelectorAll("#lengths a").forEach(a => a.href = hrefFor(PRODUCTS[a.dataset.pid]));
-        history.replaceState(null, "", `?p=${p.id}&colour=${colorId}`);
+        relink(); syncUrl();
       });
     }
 
     document.getElementById("addBtn").addEventListener("click", () => {
       if (colors && !colorId) { toast("Please choose a colour first"); return; }
-      addToBag(p.name + (colorName() ? " (" + colorName() + ")" : ""));
+      addToBag(p.name + (c.lengthSelect ? ", " + len + "″" : "") + (colorName() ? ", " + colorName() : ""));
     });
   }
 </script>
